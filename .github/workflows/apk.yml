@@ -1,0 +1,20 @@
+name: APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: |
+          unzip -q Deborah*.zip
+          curl -fL -o m.zip https://alphacephei.com/vosk/models/vosk-model-small-fr-0.22.zip
+          unzip -q m.zip
+          cp -r vosk-model-small-fr-0.22/. Deborah/app/src/main/assets/model-fr/
+          cd Deborah
+          gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: Deborah-APK, path: Deborah/app/build/outputs/apk/debug/app-debug.apk }
